@@ -2,10 +2,12 @@ import { useState } from 'react';
 
 function Square({value, onSquareClick }){
   return (
-    <button className="square" onClick={onSquareClick}>
-      
+    <button
+      className={`square${value ? ` square-${value.toLowerCase()}` : ''}`}
+      onClick={onSquareClick}
+      aria-label={value ? `Square: ${value}` : 'Empty square'}
+    >
       {value}
-    
     </button>
     );
   }
@@ -35,21 +37,15 @@ function Board({xIsNext, squares, onPlay}) {
 
   return (
     <>
-      <div className="status">{status}</div>
-      <div className="board-row">
-         <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-         <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-         <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
-      </div>
-      <div className="board-row">
-         <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-         <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-         <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-      </div>
-      <div className="board-row">
-         <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-         <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-         <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      <div className="status" aria-live="polite">{status}</div>
+      <div className="board" role="group" aria-label="Tic-tac-toe board">
+        {squares.map((square, index) => (
+          <Square
+            key={index}
+            value={square}
+            onSquareClick={() => handleClick(index)}
+          />
+        ))}
       </div>
    </>
   );
@@ -86,14 +82,27 @@ export default function Game() {
   });
 
   return (
-    <div className="game">
-      <div className="game-board">
-        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+    <main className="game">
+      <header className="game-header">
+        <div className="brand-mark" aria-hidden="true">T</div>
+        <div>
+          <p className="eyebrow">THE CLASSIC, REIMAGINED</p>
+          <h1>Tic Tac Toe</h1>
+        </div>
+      </header>
+      <div className="game-content">
+        <section className="game-board" aria-label="Game board">
+          <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+        </section>
+        <aside className="game-info">
+          <div className="history-heading">
+            <p className="eyebrow">YOUR MATCH</p>
+            <h2>Move history</h2>
+          </div>
+          <ol>{move}</ol>
+        </aside>
       </div>
-      <div className="game-info">
-        <ol>{move}</ol>
-      </div>
-    </div>
+    </main>
   );
 }
 function calculateWinner (squares){
