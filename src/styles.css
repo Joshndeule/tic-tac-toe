@@ -141,6 +141,12 @@ button {
   color: #f08b62;
 }
 
+.square-winning {
+  border-color: #8c9aff;
+  background: linear-gradient(145deg, #eef0ff, #dfe4ff);
+  box-shadow: 0 10px 24px rgba(89, 105, 207, 0.2);
+}
+
 .game-info {
   padding: 28px 22px;
 }
@@ -157,6 +163,16 @@ button {
   letter-spacing: -0.03em;
 }
 
+.game-info .sort-toggle {
+  width: auto;
+  margin-top: 16px;
+  padding: 8px 11px;
+  color: #596682;
+  background: #f7f8fc;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .game-info ol {
   display: grid;
   gap: 9px;
@@ -169,6 +185,16 @@ button {
 
 .game-info li {
   padding-left: 4px;
+}
+
+.current-move {
+  display: block;
+  padding: 11px 12px;
+  border: 1px solid #e4e8f4;
+  border-radius: 12px;
+  color: #4c5bd4;
+  background: #f0f2ff;
+  font-weight: 700;
 }
 
 .game-info li::marker {
