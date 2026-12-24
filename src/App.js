@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-function Square({value, onSquareClick }){
+function Square({value, onSquareClick, isWinningSquare }) {
   return (
     <button
-      className={`square${value ? ` square-${value.toLowerCase()}` : ''}`}
+      className={`square${value ? ` square-${value.toLowerCase()}` : ''}${isWinningSquare ? ' square-winning' : ''}`}
       onClick={onSquareClick}
       aria-label={value ? `Square: ${value}` : 'Empty square'}
     >
@@ -15,7 +15,7 @@ function Square({value, onSquareClick }){
 function Board({xIsNext, squares, onPlay}) {
 
   function handleClick(i) {
-    if (calculateWinner(squares) || squares[i]) {
+    if (calculateWinner(squares) || squares.every(Boolean) || squares[i]) {
       return;
     }
     const nextSquares = squares.slice();
@@ -28,24 +28,36 @@ function Board({xIsNext, squares, onPlay}) {
   }
 
   const winner = calculateWinner(squares);
+  const isDraw = !winner && squares.every(Boolean);
   let status;
   if (winner) {
-    status = 'Winner: ' + winner;
+    status = 'Winner: ' + winner.player;
+  } else if (isDraw) {
+    status = "It's a draw!";
   } else {
     status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
+  const boardSquares = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const index = row * 3 + col;
+      boardSquares.push(
+        <Square
+          key={index}
+          value={squares[index]}
+          isWinningSquare={winner?.line.includes(index)}
+          onSquareClick={() => handleClick(index)}
+        />
+      );
+    }
   }
 
   return (
     <>
       <div className="status" aria-live="polite">{status}</div>
       <div className="board" role="group" aria-label="Tic-tac-toe board">
-        {squares.map((square, index) => (
-          <Square
-            key={index}
-            value={square}
-            onSquareClick={() => handleClick(index)}
-          />
-        ))}
+        {boardSquares}
       </div>
    </>
   );
@@ -54,6 +66,7 @@ function Board({xIsNext, squares, onPlay}) {
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
+  const [isAscending, setIsAscending] = useState(true);
   const xIsNext = currentMove % 2 === 0;
   const currentSquares = history[currentMove];
 
@@ -67,19 +80,31 @@ export default function Game() {
     setCurrentMove(nextMove);
   }
 
-  const move = history.map((squares, move) => {
-    let description;
-    if (move > 0) {
-      description = 'Go to move #' + move;
-    } else {
-      description = 'Go to game start';
-    }
+  const moves = history.map((squares, move) => {
+    const playedIndex = move === 0
+      ? -1
+      : squares.findIndex((square, index) => square !== history[move - 1][index]);
+    const location = playedIndex === -1
+      ? null
+      : `(${Math.floor(playedIndex / 3) + 1}, ${playedIndex % 3 + 1})`;
+
     return (
       <li key={move}>
-        <button onClick={() => jumpTo(move)}>{description}</button>
+        {currentMove === move ? (
+          <span className="current-move">
+            You are at move #{move}{location ? ` ${location}` : ''}
+          </span>
+        ) : move === 0 ? (
+          <button onClick={() => jumpTo(move)}>Go to game start</button>
+        ) : (
+          <button onClick={() => jumpTo(move)}>
+            Go to move #{move} {location}
+          </button>
+        )}
       </li>
     );
   });
+  const sortedMoves = isAscending ? moves : [...moves].reverse();
 
   return (
     <main className="game">
@@ -98,14 +123,21 @@ export default function Game() {
           <div className="history-heading">
             <p className="eyebrow">YOUR MATCH</p>
             <h2>Move history</h2>
+            <button
+              className="sort-toggle"
+              onClick={() => setIsAscending(!isAscending)}
+              aria-label={`Sort moves ${isAscending ? 'descending' : 'ascending'}`}
+            >
+              Sort {isAscending ? 'descending' : 'ascending'}
+            </button>
           </div>
-          <ol>{move}</ol>
+          <ol>{sortedMoves}</ol>
         </aside>
       </div>
     </main>
   );
 }
-function calculateWinner (squares){
+function calculateWinner(squares) {
   const lines = [
     [0, 1, 2],
     [3, 4, 5],
@@ -116,10 +148,10 @@ function calculateWinner (squares){
     [0, 4, 8],
     [2, 4, 6],
   ];
-  for (let i = 0; i < lines. length; i++){
+  for (let i = 0; i < lines.length; i++) {
     const [a, b, c] = lines[i];
-    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]){
-      return squares[a];
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return { player: squares[a], line: lines[i] };
     }
   }
   return null;
